@@ -1,100 +1,77 @@
-// ==========================
-// EMAILJS CONTACT FORM
-// ==========================
+// Premium effects: loader, theme toggle, typing text, mobile menu, scroll reveal.
+// Your app.js (EmailJS contact form) keeps working as before.
 
-// Initialize EmailJS
-emailjs.init("McSCZPxdjgM0ztV7M");
-
-// Select Form
-const contactForm = document.getElementById("contact-form");
-const submitBtn = contactForm.querySelector("button");
-
-// Listen for submit
-contactForm.addEventListener("submit", function (e) {
-
-    e.preventDefault();
-
-    // Save original button text
-    const originalText = submitBtn.innerHTML;
-
-    // Loading state
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = "Sending...";
-
-    // Send Email
-    emailjs.sendForm(
-        "service_oo5yoid",
-        "template_vciom2o",
-        this
-    )
-
-    .then(() => {
-
-        submitBtn.innerHTML = "Message Sent ✓";
-
-        alert("🎉 Thank you!\n\nYour message has been sent successfully.\n\nI'll get back to you as soon as possible.");
-
-        contactForm.reset();
-
-        setTimeout(() => {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalText;
-        }, 2000);
-
-    })
-
-    .catch((error) => {
-
-        console.error(error);
-
-        alert("❌ Sorry!\n\nSomething went wrong.\nPlease try again.");
-
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-
-    });
-
+// Loader
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('done'), 600);
 });
 
-// ==========================
-// MOBILE NAVIGATION
-// ==========================
+// Dark / light theme (remembered between visits)
+const root = document.documentElement;
+const themeBtn = document.getElementById('themeToggle');
+function setTheme(t) {
+  root.dataset.theme = t;
+  themeBtn.innerHTML = t === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+  try { localStorage.setItem('theme', t); } catch (e) {}
+}
+let saved = 'dark';
+try { saved = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+setTheme(saved);
+themeBtn.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
-const menuBtn = document.querySelector(".menu-btn");
-const navLinks = document.querySelector(".nav-links");
-const menuIcon = menuBtn.querySelector("i");
+// Typing text: edit the words here
+const words = ['AI-powered apps.', 'modern websites.', 'real solutions.'];
+const el = document.getElementById('typing');
+let w = 0, c = 0, deleting = false;
+function type() {
+  const word = words[w];
+  el.textContent = word.slice(0, c);
+  if (!deleting && c === word.length) { deleting = true; return setTimeout(type, 1400); }
+  if (deleting && c === 0) { deleting = false; w = (w + 1) % words.length; }
+  c += deleting ? -1 : 1;
+  setTimeout(type, deleting ? 40 : 80);
+}
+type();
 
-// Open & Close Menu
-menuBtn.addEventListener("click", () => {
-    navLinks.classList.toggle("active");
+// Mobile menu
+const menu = document.getElementById('navLinks');
+document.getElementById('menuToggle').addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
 
-    if (navLinks.classList.contains("active")) {
-        menuIcon.classList.remove("fa-bars");
-        menuIcon.classList.add("fa-xmark");
-    } else {
-        menuIcon.classList.remove("fa-xmark");
-        menuIcon.classList.add("fa-bars");
-    }
+// Reveal sections as you scroll
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.section').forEach(s => { s.classList.add('reveal'); io.observe(s); });
+
+// VeriSight progress gallery: edit this list with your own images and captions
+const shots = [
+  { src: 'verisight image view 2.png', caption: 'land page light view' },
+  { src: 'verisight image view.png', caption: 'land page dark view' },
+  { src: 'images/verisight-3.png', caption: 'no image added yet' }
+];
+const gallery = document.getElementById('gallery');
+const galleryImg = document.getElementById('galleryImg');
+let current = 0;
+function showShot(i) {
+  current = (i + shots.length) % shots.length;
+  galleryImg.src = shots[current].src;
+  galleryImg.alt = shots[current].caption;
+  document.getElementById('galleryCaption').textContent = shots[current].caption;
+  document.getElementById('galleryCount').textContent = (current + 1) + ' / ' + shots.length;
+}
+function openGallery() { showShot(0); gallery.classList.add('open'); gallery.setAttribute('aria-hidden', 'false'); }
+function closeGallery() { gallery.classList.remove('open'); gallery.setAttribute('aria-hidden', 'true'); }
+const vCard = document.getElementById('verisight-card');
+vCard.addEventListener('click', openGallery);
+vCard.addEventListener('keydown', e => { if (e.key === 'Enter') openGallery(); });
+document.getElementById('galleryClose').addEventListener('click', closeGallery);
+document.getElementById('galleryPrev').addEventListener('click', () => showShot(current - 1));
+document.getElementById('galleryNext').addEventListener('click', () => showShot(current + 1));
+gallery.addEventListener('click', e => { if (e.target === gallery) closeGallery(); });
+document.addEventListener('keydown', e => {
+  if (!gallery.classList.contains('open')) return;
+  if (e.key === 'Escape') closeGallery();
+  if (e.key === 'ArrowLeft') showShot(current - 1);
+  if (e.key === 'ArrowRight') showShot(current + 1);
 });
-
-// Close menu when a navigation link is clicked
-document.querySelectorAll(".nav-links a").forEach(link => {
-    link.addEventListener("click", () => {
-        navLinks.classList.remove("active");
-        menuIcon.classList.remove("fa-xmark");
-        menuIcon.classList.add("fa-bars");
-    });
-});
-
-// Close menu when clicking outside
-document.addEventListener("click", (e) => {
-    if (
-        !menuBtn.contains(e.target) &&
-        !navLinks.contains(e.target)
-    ) {
-        navLinks.classList.remove("active");
-        menuIcon.classList.remove("fa-xmark");
-        menuIcon.classList.add("fa-bars");
-    }
-});
-
