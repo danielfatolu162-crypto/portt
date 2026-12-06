@@ -46,9 +46,9 @@ document.querySelectorAll('.section').forEach(s => { s.classList.add('reveal'); 
 
 // VeriSight progress gallery: edit this list with your own images and captions
 const shots = [
-  { src: 'verisight image view 2.png', caption: 'land page light view' },
-  { src: 'verisight image view.png', caption: 'land page dark view' },
-  { src: 'images/verisight-3.png', caption: 'no image added yet' }
+  { src: 'verisight image view 2.png', caption: 'verisight landing page dark view' },
+  { src: 'verisight image view.png', caption: 'verisight landing page light view' },
+  { src: 'signin.png', caption: 'verisight sign in page' }
 ];
 const gallery = document.getElementById('gallery');
 const galleryImg = document.getElementById('galleryImg');
@@ -75,3 +75,62 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') showShot(current - 1);
   if (e.key === 'ArrowRight') showShot(current + 1);
 });
+/* ==========================================
+   EMAILJS CONTACT FORM
+========================================== */
+
+// Initialize EmailJS
+emailjs.init({
+    publicKey: "McSCZPxdjgM0ztV7M"
+});
+
+const contactForm = document.getElementById("contact-form");
+
+if (contactForm) {
+
+    contactForm.addEventListener("submit", function (e) {
+
+        e.preventDefault();
+
+        const btn = this.querySelector("button[type='submit']");
+
+        const originalText = btn.innerHTML;
+
+        btn.innerHTML = "Sending...";
+        btn.disabled = true;
+
+        emailjs.sendForm(
+            "service_oo5yoid",
+            "template_vciom2o",
+            this
+        )
+
+        .then(() => {
+
+            btn.innerHTML = "Message Sent ✅";
+
+            this.reset();
+
+            setTimeout(() => {
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+
+            }, 2500);
+
+        })
+
+        .catch((error) => {
+
+            console.error("EmailJS Error:", error);
+
+            alert("Failed to send message.\n\nCheck the browser console (F12) for the exact error.");
+
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+
+        });
+
+    });
+
+}
